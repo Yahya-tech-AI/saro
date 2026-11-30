@@ -1,73 +1,97 @@
-# ∞ Saro
+# Saro
 
-> **The all-in-one AI workspace.**
+> One AI. Every mode. Fully yours.
 
-Saro brings AI chat, coding, building, research, agents, automation, memory, and more into one unified workspace.
+Saro is an AI workspace — chat, code, build, research and agents in one place, with six
+modes that can be used alone or combined. This repository contains the running app:
+Next.js 16, React 19, Tailwind 4, with a working backend for live streamed model replies
+and saved conversations.
 
-## 🚀 Saro
+Site: [saro.bot.cd](https://saro.bot.cd)
 
-Saro is designed to be more than a chatbot.
+## Features
 
-It's a workspace where you can think, create, code, research, build, and automate — all from one place.
+- **Six modes** — Buddy, Code, Builder, Agent, Research, Overnight.
+- **Combined modes** — hold `Ctrl` (Windows) or `Cmd` (macOS) and click more modes to
+  send them together. The model receives one blended instruction and answers in
+  labelled sections instead of repeating itself.
+- **Live streaming** — replies stream token by token with a typewriter reveal and a
+  blinking caret.
+- **Chat memory** — conversations are stored in SQLite (`data/saro.db`) and listed in
+  the sidebar as Recent Chats. Open or delete them at any time.
+- **Bring your own model** — any OpenAI-compatible API. The key is saved on the server
+  in `.saro-model.json` (mode `0600`), never in the browser and never committed.
 
-### ✨ Modes
+## Getting started
 
-- 🧠 **Buddy** — Your everyday AI companion
-- 💻 **Code** — Coding and development
-- 🛠️ **Builder** — Build websites, apps, and projects
-- ⚡ **Agent** — AI-powered task execution
-- 🌐 **Research** — Research and information gathering
-- 🌙 **Overnight** — Continue working on tasks while you're away
+Requires Node.js 22 or newer (the data layer uses the built-in `node:sqlite`).
 
-## 🏗️ System
+```bash
+npm install
+npm run dev
+```
 
-```text
-Frontend:    React
-Backend:     Node.js
-Database:    PostgreSQL
-API:         REST
-Deployment:  Vercel
-Repository:  GitHub
-🎯 Vision
+Open <http://localhost:3000>.
 
-Saro aims to bring the tools people use to work with AI into one customizable environment.
+### Connecting a model
 
-Instead of switching between different applications for chat, coding, research, building, and automation, Saro brings them together into a single workspace.
+Click the **Aro Mini** card in the sidebar (or it opens the first time you send a
+message) and fill in:
 
-🧠 Aro
+| Field | Example |
+| --- | --- |
+| API key | your provider key |
+| Model | `glm-4.5-flash` |
+| API base URL | `https://api.z.ai/api/paas/v4` |
 
-Saro is the workspace.
+Save, and the status changes from `AI OFFLINE` to `AI LIVE`. With no key, the app still
+works using built-in demo replies, clearly marked as such.
 
-Aro is the intelligence behind it.
+Environment variables are also supported instead of the panel:
 
-The Aro ecosystem is designed to power Saro's AI capabilities across different tasks and modes.
+```bash
+ZAI_API_KEY=...
+ZAI_API_BASE=https://api.z.ai/api/paas/v4
+ZAI_MODEL=glm-4.5-flash
+```
 
-🛠️ Development
+### Scripts
 
-Saro is currently in active development.
+```bash
+npm run dev     # development server
+npm run build   # production build
+npm run start   # run the production build
+```
 
-SARO v0.1
-Status: 🟢 ONLINE
+## Architecture
 
-The project will continue to evolve as new AI capabilities, tools, integrations, and workspace features are added.
+```
+app/
+  page.tsx              the workspace UI (client component)
+  layout.tsx            metadata and root layout
+  globals.css           Tailwind 4, theme and markdown styles
+  api/
+    status/             is a model configured?
+    config/             save or remove the provider key
+    chat/               streaming completions, persisted to SQLite
+    turns/              persist a demo answer when no key is present
+    chats/              list saved chats
+    chats/[id]/         load or delete one chat
+lib/
+  db.ts                 opens SQLite and creates the schema
+  store.ts              chat and message queries
+  config.ts             key storage and provider defaults
+  modes.ts              mode prompts and combined-mode prompt building
+public/brand/           Saro logo, icon and animated mark
+```
 
-🌐 Website
+The database lives at `data/saro.db` and is created on first run. Both `data/` and
+`.saro-model.json` are git-ignored.
 
-Saro: https://saro-navy.vercel.app/
-WILL BE CHANGED TO SARO.BOT.CD
+## Notes
 
-📦 Repository
-
-This repository contains the source code for Saro and its AI workspace infrastructure.
-
-🔒 Status
-
-Saro is currently a private development project.
-
-<p align="center">
-
-∞ SARO
-
-The all-in-one AI workspace.
-
-</p> 
+- `aro-mini/` is an early local-model experiment that the running site does not use;
+  the app talks to an OpenAI-compatible endpoint instead.
+- Accounts and Supabase are not wired up; chats are local to the machine running the
+  server.
+- The `Aro` ecosystem is the intelligence layer behind Saro; `Saro` is the workspace.
