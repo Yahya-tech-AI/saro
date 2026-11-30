@@ -44,3 +44,10 @@ data/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# aro models — corpora and checkpoints are generated locally with
+# prepare_corpus.py and train.py in each aro-* folder
+__pycache__/
+*.pyc
+aro-*/corpus.txt
+aro-*/*.pt
