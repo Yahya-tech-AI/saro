@@ -1,24 +1,64 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Saro — style system
+   --------------------------------------------------------------------------
+   1. Design tokens
+   2. Base elements
+   3. Scrollbars
+   4. Components      (buttons, navigation, modes, bubbles, composer)
+   5. Markdown prose
+   6. Motion & accessibility
+   ========================================================================== */
+
+/* 1. Design tokens
+   -------------------------------------------------------------------------- */
+
 :root {
-  --background: #030303;
-  --foreground: #ffffff;
-
+  /* surfaces */
   --saro-black: #030303;
-  --saro-panel: #0b0b0f;
-  --saro-panel-2: #111116;
+  --saro-bg: #050506;
+  --saro-panel: #0b0b10;
+  --saro-panel-2: #101015;
+  --saro-panel-soft: rgba(255, 255, 255, 0.025);
 
+  /* brand */
   --saro-purple: #7000ff;
+  --saro-purple-soft: rgba(168, 85, 247, 0.12);
   --saro-violet: #d000ff;
   --saro-green: #00ff66;
 
-  --saro-muted: #a7a7a7;
-  --saro-border: rgba(255, 255, 255, 0.08);
+  /* text */
+  --saro-text: #ffffff;
+  --saro-muted: rgba(255, 255, 255, 0.55);
+  --saro-muted-2: rgba(255, 255, 255, 0.45);
+  --saro-muted-3: rgba(255, 255, 255, 0.3);
+
+  /* lines */
+  --saro-border: rgba(255, 255, 255, 0.07);
+  --saro-border-soft: rgba(255, 255, 255, 0.06);
+  --saro-border-strong: rgba(255, 255, 255, 0.08);
+
+  /* accents */
+  --saro-accent-border: rgba(192, 132, 252, 0.15);
+  --saro-accent-border-strong: rgba(192, 132, 252, 0.35);
+  --saro-accent-text: #e9d5ff;
+
+  /* gradients, radii and shadows */
+  --saro-gradient-button: linear-gradient(90deg, #9333ea, #c026d3, #9333ea);
+  --saro-gradient-headline: linear-gradient(90deg, #d8b4fe, #e879f9, #86efac);
+  --saro-radius-sm: 9px;
+  --saro-radius-md: 12px;
+  --saro-radius-lg: 16px;
+  --saro-radius-xl: 24px;
+  --saro-shadow-button: 0 0 25px rgba(112, 0, 255, 0.18);
+  --saro-shadow-composer: 0 0 65px rgba(112, 0, 255, 0.07);
+  --saro-shadow-composer-focus: 0 0 80px rgba(112, 0, 255, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--saro-black);
+  --color-foreground: var(--saro-text);
 
   --color-saro-black: var(--saro-black);
   --color-saro-panel: var(--saro-panel);
@@ -28,42 +68,35 @@
   --color-saro-violet: var(--saro-violet);
   --color-saro-green: var(--saro-green);
 
-  --color-saro-muted: var(--saro-muted);
+  --color-saro-muted: #a7a7a7;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
+
+/* 2. Base elements
+   -------------------------------------------------------------------------- */
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  background: #030303;
+  background: var(--saro-black);
   color-scheme: dark;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(112, 0, 255, 0.18),
-      transparent 38%
-    ),
-    radial-gradient(
-      circle at 100% 100%,
-      rgba(0, 255, 102, 0.08),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 0% 40%,
-      rgba(208, 0, 255, 0.08),
-      transparent 28%
-    ),
-    #030303;
-  color: #ffffff;
+    radial-gradient(circle at 50% 0%, rgba(112, 0, 255, 0.18), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(0, 255, 102, 0.08), transparent 30%),
+    radial-gradient(circle at 0% 40%, rgba(208, 0, 255, 0.08), transparent 28%),
+    var(--saro-black);
+  color: var(--saro-text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -75,31 +108,297 @@ input {
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-  background: #7000ff;
-  color: #ffffff;
+  background: var(--saro-purple);
+  color: var(--saro-text);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(192, 132, 252, 0.65);
+  outline-offset: 2px;
+}
+
+/* 3. Scrollbars
+   -------------------------------------------------------------------------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7135a8 #08080b;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #030303;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    to bottom,
-    #7000ff,
-    #d000ff,
-    #00ff66
-  );
+  background: #08080b;
   border-radius: 999px;
 }
 
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a855f7 0%, #7135a8 48%, #22c55e 100%);
+  border: 2px solid #08080b;
+  border-radius: 999px;
+  transition: filter 200ms ease;
+}
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #7000ff;
+  background: linear-gradient(180deg, #c084fc 0%, #9333ea 48%, #4ade80 100%);
+  border-width: 1px;
+}
+
+::-webkit-scrollbar-corner {
+  background: #08080b;
+}
+
+/* 4. Components
+   -------------------------------------------------------------------------- */
+
+/* buttons */
+.saro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--saro-radius-md);
+  font-weight: 600;
+  transition: filter 200ms ease, background-color 200ms ease, color 200ms ease,
+    border-color 200ms ease, opacity 200ms ease;
+}
+
+.saro-btn-primary {
+  padding: 10px 24px;
+  border-radius: var(--saro-radius-md);
+  background: var(--saro-gradient-button);
+  box-shadow: var(--saro-shadow-button);
+  color: var(--saro-text);
+  font-size: 14px;
+}
+
+.saro-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.saro-btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.saro-btn-sm {
+  padding: 9px 16px;
+  border-radius: var(--saro-radius-sm);
+  font-size: 13px;
+}
+
+.saro-btn-ghost {
+  padding: 8px 12px;
+  border-radius: var(--saro-radius-sm);
+  border-color: var(--saro-border-strong);
+  background: var(--saro-panel-soft);
+  color: var(--saro-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.saro-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--saro-text);
+}
+
+/* sidebar navigation */
+.saro-nav-item {
+  border: 1px solid transparent;
+  color: var(--saro-muted-2);
+}
+
+.saro-nav-item:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--saro-text);
+}
+
+.saro-nav-item.is-active {
+  border-color: rgba(192, 132, 252, 0.2);
+  background: var(--saro-purple-soft);
+  color: var(--saro-text);
+  box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.04);
+}
+
+.saro-nav-icon {
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.saro-nav-item:hover .saro-nav-icon {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--saro-accent-text);
+}
+
+.saro-nav-item.is-active .saro-nav-icon {
+  background: rgba(192, 132, 252, 0.13);
+  color: var(--saro-accent-text);
+}
+
+/* mode pills */
+.saro-mode {
+  padding: 8px 14px;
+  border: 1px solid var(--saro-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--saro-muted-2);
+  font-size: 12px;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.saro-mode:hover {
+  border-color: rgba(192, 132, 252, 0.25);
+  color: var(--saro-text);
+}
+
+.saro-mode.is-active {
+  border-color: var(--saro-accent-border-strong);
+  background: var(--saro-purple-soft);
+  color: var(--saro-text);
+}
+
+/* message bubbles */
+.saro-bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: var(--saro-radius-lg);
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.saro-bubble-user {
+  border: 1px solid rgba(192, 132, 252, 0.15);
+  background: var(--saro-purple-soft);
+  color: var(--saro-text);
+  white-space: pre-wrap;
+}
+
+.saro-bubble-assistant {
+  border: 1px solid var(--saro-border);
+  background: var(--saro-panel-soft);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* composer */
+.saro-composer {
+  border: 1px solid var(--saro-accent-border);
+  border-radius: var(--saro-radius-xl);
+  background: rgba(11, 11, 16, 0.95);
+  box-shadow: var(--saro-shadow-composer);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.saro-composer:focus-within {
+  border-color: var(--saro-accent-border-strong);
+  box-shadow: var(--saro-shadow-composer-focus);
+}
+
+.saro-textarea {
+  display: block;
+  width: 100%;
+  min-height: 100px;
+  max-height: 192px;
+  padding: 20px;
+  border: none;
+  background: transparent;
+  color: var(--saro-text);
+  font-size: 14px;
+  line-height: 1.7;
+  outline: none;
+  resize: vertical;
+}
+
+.saro-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+/* 5. Markdown prose
+   -------------------------------------------------------------------------- */
+
+.saro-md > * + * {
+  margin-top: 0.6rem;
+}
+
+.saro-md strong {
+  color: var(--saro-text);
+  font-weight: 700;
+}
+
+.saro-md em {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.saro-md ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.saro-md li + li {
+  margin-top: 0.25rem;
+}
+
+.saro-md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--saro-border-strong);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--saro-accent-text);
+}
+
+.saro-md pre {
+  overflow-x: auto;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--saro-border);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.saro-md pre code {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: #d8d8e0;
+}
+
+/* 6. Motion & accessibility
+   -------------------------------------------------------------------------- */
+
+.saro-caret::after {
+  content: "▍";
+  margin-left: 1px;
+  color: #c084fc;
+  animation: saro-blink 1s steps(1) infinite;
+}
+
+@keyframes saro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
