@@ -22,6 +22,32 @@ Site: [saro.bot.cd](https://saro.bot.cd)
 - **Bring your own model** — any OpenAI-compatible API. The key is saved on the server
   in `.saro-model.json` (mode `0600`), never in the browser and never committed.
 
+## Local models
+
+Alongside the hosted model, the repository carries a family of small language
+models trained from scratch. They share one architecture — a character-level
+transformer with causal self-attention, the same design as `aro-mini` — and each
+lives in its own folder with its corpus, trainer, checkpoint and API server.
+
+| Folder | Trained on | Parameters |
+| --- | --- | --- |
+| `aro-mini/` | original Aro Mini v0.1 checkpoint | — |
+| `aro-code/` | this repository's TypeScript source | 250,670 |
+| `aro-research/` | Wikipedia article extracts | 254,337 |
+| `aro-buddy/` | public-domain story prose | 244,301 |
+
+```bash
+cd aro-code
+pip install -r requirements.txt
+python prepare_corpus.py
+python train.py     # ~2 minutes on a CPU
+python server.py    # http://127.0.0.1:8000
+```
+
+These are style demos of the Aro Mini design, not substitutes for the hosted
+model: the workspace app talks to an OpenAI-compatible endpoint and does not load
+these checkpoints. Each folder's README explains what its model can and cannot do.
+
 ## Getting started
 
 Requires Node.js 22 or newer (the data layer uses the built-in `node:sqlite`).
@@ -90,8 +116,9 @@ The database lives at `data/saro.db` and is created on first run. Both `data/` a
 
 ## Notes
 
-- `aro-mini/` is an early local-model experiment that the running site does not use;
-  the app talks to an OpenAI-compatible endpoint instead.
+- `aro-mini/` and the other `aro-*` folders are local model experiments that the
+  running site does not load; the app talks to an OpenAI-compatible endpoint
+  instead.
 - Accounts and Supabase are not wired up; chats are local to the machine running the
   server.
 - The `Aro` ecosystem is the intelligence layer behind Saro; `Saro` is the workspace.
