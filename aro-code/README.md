@@ -6,12 +6,12 @@ character-level transformer with causal self-attention.
 
 | | |
 | --- | --- |
-| Model | `aro-code-v0.1` |
-| Parameters | 250,670 |
-| Training text | 68,994 characters — 17 `.ts` / `.tsx` files from this repo |
-| Training | 2,200 steps, batch 24, context 64, CPU only (~2 minutes) |
-| Loss | train 0.63 · validation 2.53 |
-| Checkpoint | `aro_code_v0_1.pt` (999 KB) |
+| Model | `aro-code-v0.2` |
+| Parameters | 630,896 |
+| Training text | 145,013 characters — 20 `.ts`, `.tsx`, `.js` and `.html` files from this repo |
+| Training | 3,000 steps, batch 24, context 64, 3 layers, CPU only (~10 minutes) |
+| Loss | train 0.45 · validation 1.44 |
+| Checkpoint | `aro_code_v0_2.pt` (2.5 MB) |
 
 ## Files
 
@@ -27,7 +27,7 @@ character-level transformer with causal self-attention.
 ```bash
 pip install -r requirements.txt
 python prepare_corpus.py        # rebuild corpus.txt from this repo
-python train.py                 # ~2 minutes on 2 CPU cores
+python train.py                 # ~10 minutes on 2 CPU cores
 python train.py --steps 4000    # longer run
 ```
 

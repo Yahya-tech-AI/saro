@@ -7,12 +7,12 @@ self-attention.
 
 | | |
 | --- | --- |
-| Model | `aro-buddy-v0.1` |
-| Parameters | 244,301 |
-| Training text | 200,001 characters — *Alice's Adventures in Wonderland* (Lewis Carroll) and *Buster Brown* (Thornton W. Burgess) |
-| Training | 2,200 steps, batch 24, context 64, CPU only (~2 minutes) |
-| Loss | train 1.30 · validation 1.56 |
-| Checkpoint | `aro_buddy_v0_1.pt` (973 KB) |
+| Model | `aro-buddy-v0.2` |
+| Parameters | 621,901 |
+| Training text | 198,808 characters — *Alice's Adventures in Wonderland* (Lewis Carroll) and *Buster Brown* (Thornton W. Burgess) |
+| Training | 3,000 steps, batch 24, context 64, 3 layers, CPU only (~6 minutes) |
+| Loss | train 1.10 · validation 1.45 |
+| Checkpoint | `aro_buddy_v0_2.pt` (2.5 MB) |
 
 Both books are public domain and come from the Project Gutenberg texts in the
 NLTK `gutenberg` corpus.
@@ -31,7 +31,7 @@ NLTK `gutenberg` corpus.
 ```bash
 pip install -r requirements.txt
 python prepare_corpus.py        # download the two books
-python train.py                 # ~2 minutes on 2 CPU cores
+python train.py                 # ~6 minutes on 2 CPU cores
 python train.py --steps 4000    # longer run
 ```
 
