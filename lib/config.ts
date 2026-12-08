@@ -1,14 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export type ModelConfig = { apiKey: string; apiBase: string; model: string };
+import { DEFAULT_PROVIDER, findProvider, isConfigured, providerForBase } from "./models";
+
+export type ModelConfig = { provider: string; apiKey: string; apiBase: string; model: string };
 
 const CONFIG_PATH = path.join(process.cwd(), ".saro-model.json");
 
+const ENV_BASE = process.env.ZAI_API_BASE || process.env.AI_API_BASE || "";
+const ENV_KEY = process.env.ZAI_API_KEY || process.env.AI_API_KEY || "";
+const ENV_MODEL = process.env.ZAI_MODEL || process.env.AI_MODEL || "";
+
+const FALLBACK_PROVIDER = findProvider(ENV_BASE ? providerForBase(ENV_BASE)?.id : DEFAULT_PROVIDER);
+
 const DEFAULTS: ModelConfig = {
-  apiBase: (process.env.ZAI_API_BASE || process.env.AI_API_BASE || "https://api.z.ai/api/paas/v4").replace(/\/+$/, ""),
-  model: process.env.ZAI_MODEL || process.env.AI_MODEL || "glm-4-flash",
-  apiKey: process.env.ZAI_API_KEY || process.env.AI_API_KEY || ""
+  provider: FALLBACK_PROVIDER.id,
+  apiBase: (ENV_BASE || FALLBACK_PROVIDER.apiBase).replace(/\/+$/, ""),
+  model: ENV_MODEL || FALLBACK_PROVIDER.models[0] || "openai-fast",
+  apiKey: ENV_KEY
 };
 
 export function readConfig(): ModelConfig {
@@ -19,10 +28,16 @@ export function readConfig(): ModelConfig {
     saved = {};
   }
 
+  const apiBase = String(saved.apiBase || DEFAULTS.apiBase).replace(/\/+$/, "");
+  const provider = findProvider(
+    typeof saved.provider === "string" ? saved.provider : providerForBase(apiBase)?.id || DEFAULTS.provider
+  );
+
   return {
+    provider: provider.id,
     apiKey: String(saved.apiKey || DEFAULTS.apiKey || "").trim(),
-    apiBase: String(saved.apiBase || DEFAULTS.apiBase).replace(/\/+$/, ""),
-    model: String(saved.model || DEFAULTS.model)
+    apiBase,
+    model: String(saved.model || provider.models[0] || DEFAULTS.model)
   };
 }
 
@@ -45,4 +60,8 @@ export function providerHost(apiBase: string): string {
   } catch {
     return apiBase;
   }
+}
+
+export function configReady(cfg: ModelConfig): boolean {
+  return isConfigured(cfg);
 }
