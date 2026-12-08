@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-PATTERNS = ["app/**/*.ts", "app/**/*.tsx", "lib/**/*.ts", "types/**/*.ts", "*.ts", "*.mjs"]
+PATTERNS = ["app/**/*.ts", "app/**/*.tsx", "lib/**/*.ts", "types/**/*.ts", "*.ts", "*.mjs", "*.js", "files/*.js", "files/*.html"]
 SKIP = ("node_modules", ".next", ".tmp", "__pycache__")
 
 

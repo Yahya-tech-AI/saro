@@ -6,12 +6,12 @@ character-level transformer with causal self-attention.
 
 | | |
 | --- | --- |
-| Model | `aro-research-v0.1` |
-| Parameters | 254,337 |
+| Model | `aro-research-v0.2` |
+| Parameters | 635,265 |
 | Training text | 220,001 characters — plain-text Wikipedia article extracts |
-| Training | 2,200 steps, batch 24, context 64, CPU only (~2 minutes) |
-| Loss | train 1.31 · validation 1.87 |
-| Checkpoint | `aro_research_v0_1.pt` (1.0 MB) |
+| Training | 3,000 steps, batch 24, context 64, 3 layers, CPU only (~9 minutes) |
+| Loss | train 1.08 · validation 1.85 |
+| Checkpoint | `aro_research_v0_2.pt` (2.5 MB) |
 
 The corpus is built from Wikipedia article extracts (CC BY-SA 4.0), covering
 science, history and technology topics.
@@ -30,7 +30,7 @@ science, history and technology topics.
 ```bash
 pip install -r requirements.txt
 python prepare_corpus.py        # download the article extracts
-python train.py                 # ~2 minutes on 2 CPU cores
+python train.py                 # ~9 minutes on 2 CPU cores
 python train.py --steps 4000    # longer run
 ```
 
