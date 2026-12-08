@@ -19,8 +19,10 @@ Site: [saro.bot.cd](https://saro.bot.cd)
   blinking caret.
 - **Chat memory** — conversations are stored in SQLite (`data/saro.db`) and listed in
   the sidebar as Recent Chats. Open or delete them at any time.
-- **Bring your own model** — any OpenAI-compatible API. The key is saved on the server
-  in `.saro-model.json` (mode `0600`), never in the browser and never committed.
+- **AI online out of the box** — the free default provider needs no key, so replies are
+  live immediately. Pick another provider or model from the selector at the bottom right.
+- **Bring your own model** — Z.ai, OpenAI or any OpenAI-compatible API. Keys are saved on
+  the server in `.saro-model.json` (mode `0600`), never in the browser and never committed.
 
 ## Local models
 
@@ -32,15 +34,15 @@ lives in its own folder with its corpus, trainer, checkpoint and API server.
 | Folder | Trained on | Parameters |
 | --- | --- | --- |
 | `aro-mini/` | original Aro Mini v0.1 checkpoint | — |
-| `aro-code/` | this repository's TypeScript source | 250,670 |
-| `aro-research/` | Wikipedia article extracts | 254,337 |
-| `aro-buddy/` | public-domain story prose | 244,301 |
+| `aro-code/` | this repository's TS, JS and HTML source | 630,896 |
+| `aro-research/` | Wikipedia article extracts | 635,265 |
+| `aro-buddy/` | public-domain story prose | 621,901 |
 
 ```bash
 cd aro-code
 pip install -r requirements.txt
 python prepare_corpus.py
-python train.py     # ~2 minutes on a CPU
+python train.py     # ~10 minutes on a CPU
 python server.py    # http://127.0.0.1:8000
 ```
 
@@ -59,21 +61,24 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-### Connecting a model
+### Choosing a model
 
-Click the **Aro Mini** card in the sidebar (or it opens the first time you send a
-message) and fill in:
+The selector in the bottom-right corner lists every provider and model. The default is
+**Saro Free** (`openai-fast`) — a free OpenAI-compatible endpoint that needs no key, so
+the app is online the moment it starts.
 
-| Field | Example |
-| --- | --- |
-| API key | your provider key |
-| Model | `glm-4.5-flash` |
-| API base URL | `https://api.z.ai/api/paas/v4` |
+| Provider | Needs a key | Models |
+| --- | --- | --- |
+| Saro Free | no | `openai-fast` |
+| Z.ai (GLM) | yes | `glm-4.6`, `glm-4.5`, `glm-4-plus`, `glm-4-flash` |
+| OpenAI | yes | `gpt-4.1-mini`, `gpt-4o-mini`, `gpt-4o` |
+| Custom endpoint | optional | any model your endpoint serves |
 
-Save, and the status changes from `AI OFFLINE` to `AI LIVE`. With no key, the app still
-works using built-in demo replies, clearly marked as such.
+A keyed provider is selected through the **Aro Mini** card in the sidebar, which also
+takes a custom API base URL. Save, and the status turns to `AI ONLINE`. The free endpoint
+is shared and rate limited; a keyed provider is faster and more reliable.
 
-Environment variables are also supported instead of the panel:
+Environment variables are also supported:
 
 ```bash
 ZAI_API_KEY=...
@@ -94,11 +99,12 @@ npm run start   # run the production build
 ```
 app/
   page.tsx              the workspace UI (client component)
-  layout.tsx            metadata and root layout
+  model-bar.tsx         provider and model selector
+  layout.tsx            metadata, root layout and the selector
   globals.css           Tailwind 4, theme and markdown styles
   api/
-    status/             is a model configured?
-    config/             save or remove the provider key
+    status/             configured state, providers and models
+    config/             choose a provider and model, save or remove a key
     chat/               streaming completions, persisted to SQLite
     turns/              persist a demo answer when no key is present
     chats/              list saved chats
@@ -106,7 +112,8 @@ app/
 lib/
   db.ts                 opens SQLite and creates the schema
   store.ts              chat and message queries
-  config.ts             key storage and provider defaults
+  config.ts             stored provider, base URL, model and key
+  models.ts             the provider and model registry
   modes.ts              mode prompts and combined-mode prompt building
 public/brand/           Saro logo, icon and animated mark
 ```
