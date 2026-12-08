@@ -16,8 +16,8 @@ import torch.nn.functional as F
 
 MODEL_DIR = Path(__file__).resolve().parent
 MODEL_SLUG = MODEL_DIR.name                      # "aro-code"
-MODEL_ID = f"{MODEL_SLUG}-v0.1"
-CHECKPOINT_PATH = MODEL_DIR / (MODEL_SLUG.replace("-", "_") + "_v0_1.pt")
+MODEL_ID = f"{MODEL_SLUG}-v0.2"
+CHECKPOINT_PATH = MODEL_DIR / (MODEL_SLUG.replace("-", "_") + "_v0_2.pt")
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
