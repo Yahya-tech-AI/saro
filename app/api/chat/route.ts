@@ -1,4 +1,4 @@
-import { readConfig } from "@/lib/config";
+import { configReady, readConfig } from "@/lib/config";
 import { buildSystemPrompt, parseModes } from "@/lib/modes";
 import { addMessage, chatExists, createChat, historyFor, makeTitle, touchChat } from "@/lib/store";
 
@@ -6,13 +6,19 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Payload = { chatId?: unknown; text?: unknown; modes?: unknown };
-type StreamChunk = { choices?: { delta?: { content?: string } }[] };
+type StreamChunk = { choices?: { delta?: { content?: string }; message?: { content?: string } }[] };
+
+function event(content: string): Uint8Array {
+  return new TextEncoder().encode(
+    "data: " + JSON.stringify({ choices: [{ delta: { content } }] }) + "\n\ndata: [DONE]\n\n"
+  );
+}
 
 export async function POST(request: Request) {
   const cfg = readConfig();
-  if (!cfg.apiKey) {
+  if (!configReady(cfg)) {
     return Response.json(
-      { error: "No model connected yet. Open “Connect model” and add an API key." },
+      { error: "No model connected yet. Open “Connect model” and pick a model or add an API key." },
       { status: 503 }
     );
   }
@@ -30,12 +36,14 @@ export async function POST(request: Request) {
   touchChat(conversationId, modes);
 
   const history = historyFor(conversationId);
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (cfg.apiKey) headers.Authorization = "Bearer " + cfg.apiKey;
 
   let upstream: Response;
   try {
-    upstream = await fetch(cfg.apiBase + "/chat/completions", {
+    upstream = await fetch(cfg.apiBase.replace(/\/+$/, "") + "/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.apiKey },
+      headers,
       body: JSON.stringify({
         model: cfg.model,
         stream: true,
@@ -58,12 +66,50 @@ export async function POST(request: Request) {
       upstream.status === 401 || upstream.status === 403
         ? "The provider rejected the API key. Check the key and that your account has credit."
         : upstream.status === 429
-          ? "Rate limited by the provider. Wait a moment and send again."
+          ? "Rate limited by the provider. Wait a moment, or switch model under “Aro Mini”."
           : "The model provider returned an error" +
             (upstream.status ? " (HTTP " + upstream.status + ")" : "") +
             ".";
 
     return Response.json({ error: friendly }, { status: 502 });
+  }
+
+  const streamed = (upstream.headers.get("content-type") || "").includes("text/event-stream");
+
+  // Some OpenAI-compatible endpoints ignore stream:true and answer with one JSON body.
+  if (!streamed) {
+    const raw = await upstream.text().catch(() => "");
+    let answer = "";
+    try {
+      const json = JSON.parse(raw) as StreamChunk;
+      answer = json.choices?.[0]?.message?.content ?? "";
+    } catch {
+      /* not JSON — fall through to the friendly error */
+    }
+
+    if (!answer.trim()) {
+      console.error("[chat] unreadable reply", raw.slice(0, 300));
+      return Response.json({ error: "The model returned an empty reply. Try again." }, { status: 502 });
+    }
+
+    addMessage(conversationId, "assistant", answer.slice(0, 40000));
+    touchChat(conversationId, modes);
+
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(event(answer));
+          controller.close();
+        }
+      }),
+      {
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Chat-Id": conversationId
+        }
+      }
+    );
   }
 
   const reader = upstream.body.getReader();
