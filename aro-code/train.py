@@ -1,7 +1,7 @@
 """Train the model in this folder from corpus.txt.
 
-A character-level transformer trained from scratch on CPU — around two minutes
-for 2,200 steps. The run is deterministic: same corpus + same seed, same
+A character-level transformer trained from scratch on CPU — around ten minutes
+for 3,000 steps. The run is deterministic: same corpus + same seed, same
 checkpoint.
 
     python train.py
@@ -34,14 +34,14 @@ def main():
     parser = argparse.ArgumentParser(description=f"Train {MODEL_ID}")
     parser.add_argument("--corpus", default="corpus.txt")
     parser.add_argument("--out", default=str(CHECKPOINT_PATH))
-    parser.add_argument("--steps", type=int, default=2200)
+    parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--minutes", type=float, default=0.0, help="optional time budget")
     parser.add_argument("--batch-size", type=int, default=24)
     parser.add_argument("--block-size", type=int, default=64)
-    parser.add_argument("--n-embd", type=int, default=96)
+    parser.add_argument("--n-embd", type=int, default=128)
     parser.add_argument("--n-head", type=int, default=4)
-    parser.add_argument("--n-layer", type=int, default=2)
-    parser.add_argument("--lr", type=float, default=3e-3)
+    parser.add_argument("--n-layer", type=int, default=3)
+    parser.add_argument("--lr", type=float, default=2e-3)
     parser.add_argument("--eval-every", type=int, default=250)
     parser.add_argument("--seed", type=int, default=1337)
     args = parser.parse_args()
