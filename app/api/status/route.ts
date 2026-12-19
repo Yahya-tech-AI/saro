@@ -1,11 +1,11 @@
-import { configReady, providerHost, readConfig } from "@/lib/config";
+import { configForRequest, configReady, providerHost } from "@/lib/config";
 import { PROVIDERS, findProvider } from "@/lib/models";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const cfg = readConfig();
+export async function GET(request: Request) {
+  const cfg = configForRequest(request);
   const provider = findProvider(cfg.provider);
 
   return Response.json({
