@@ -1,4 +1,14 @@
-import { clearConfig, readConfig, saveConfig } from "@/lib/config";
+import {
+  clearedSelectionCookie,
+  clearConfig,
+  configForRequest,
+  configReady,
+  envKeyFor,
+  readConfig,
+  requestIsSecure,
+  saveConfig,
+  selectionCookie
+} from "@/lib/config";
 import { findProvider } from "@/lib/models";
 
 export const runtime = "nodejs";
@@ -13,14 +23,19 @@ type Payload = {
 };
 
 export async function POST(request: Request) {
+  const secure = requestIsSecure(request);
   const payload = (await request.json().catch(() => null)) as Payload | null;
 
   if (payload?.clear === true) {
     clearConfig();
-    return Response.json({ ok: true, configured: true, model: readConfig().model });
+    const cfg = readConfig();
+    return Response.json(
+      { ok: true, configured: configReady(cfg), model: cfg.model },
+      { headers: { "Set-Cookie": clearedSelectionCookie(secure) } }
+    );
   }
 
-  const current = readConfig();
+  const current = configForRequest(request);
   const provider = findProvider(
     typeof payload?.provider === "string" && payload.provider ? payload.provider : current.provider
   );
@@ -45,7 +60,7 @@ export async function POST(request: Request) {
 
   const next = {
     provider: provider.id,
-    apiKey: apiKey || current.apiKey,
+    apiKey: apiKey || envKeyFor(provider.id) || current.apiKey,
     apiBase: nextBase,
     model: model || (switching ? provider.models[0] || current.model : current.model)
   };
@@ -57,18 +72,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "Add the API base URL for your endpoint." }, { status: 400 });
   }
 
-  try {
-    saveConfig(next);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "unknown error";
-    return Response.json({ error: "Could not save the model settings: " + message }, { status: 500 });
-  }
+  const persisted = saveConfig(next);
 
-  return Response.json({
-    ok: true,
-    configured: true,
-    provider: provider.label,
-    providerId: provider.id,
-    model: next.model
-  });
+  return Response.json(
+    {
+      ok: true,
+      configured: configReady(next),
+      persisted,
+      provider: provider.label,
+      providerId: provider.id,
+      model: next.model
+    },
+    { headers: { "Set-Cookie": selectionCookie(next, secure) } }
+  );
 }

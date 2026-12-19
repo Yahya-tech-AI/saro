@@ -24,11 +24,11 @@ export async function POST(request: Request) {
 
   try {
     let chatId = typeof payload?.chatId === "string" ? payload.chatId : "";
-    if (!chatId || !chatExists(chatId)) chatId = createChat(makeTitle(text), modes);
+    if (!chatId || !(await chatExists(chatId))) chatId = await createChat(makeTitle(text), modes);
 
-    addMessage(chatId, "user", text.slice(0, 12000));
-    addMessage(chatId, "assistant", answer.slice(0, 20000));
-    touchChat(chatId, modes);
+    await addMessage(chatId, "user", text.slice(0, 12000));
+    await addMessage(chatId, "assistant", answer.slice(0, 20000));
+    await touchChat(chatId, modes);
 
     return Response.json({ ok: true, chatId });
   } catch (err) {
