@@ -1,9 +1,10 @@
-import { configReady, readConfig } from "@/lib/config";
+import { configForRequest, configReady } from "@/lib/config";
 import { buildSystemPrompt, parseModes } from "@/lib/modes";
 import { addMessage, chatExists, createChat, historyFor, makeTitle, touchChat } from "@/lib/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type Payload = { chatId?: unknown; text?: unknown; modes?: unknown };
 type StreamChunk = { choices?: { delta?: { content?: string }; message?: { content?: string } }[] };
@@ -15,7 +16,7 @@ function event(content: string): Uint8Array {
 }
 
 export async function POST(request: Request) {
-  const cfg = readConfig();
+  const cfg = configForRequest(request);
   if (!configReady(cfg)) {
     return Response.json(
       { error: "No model connected yet. Open “Connect model” and pick a model or add an API key." },
@@ -29,13 +30,13 @@ export async function POST(request: Request) {
 
   const modes = parseModes(payload?.modes);
   let chatId = typeof payload?.chatId === "string" ? payload.chatId : "";
-  if (!chatId || !chatExists(chatId)) chatId = createChat(makeTitle(text), modes);
+  if (!chatId || !(await chatExists(chatId))) chatId = await createChat(makeTitle(text), modes);
   const conversationId = chatId;
 
-  addMessage(conversationId, "user", text.slice(0, 12000));
-  touchChat(conversationId, modes);
+  await addMessage(conversationId, "user", text.slice(0, 12000));
+  await touchChat(conversationId, modes);
 
-  const history = historyFor(conversationId);
+  const history = await historyFor(conversationId);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers.Authorization = "Bearer " + cfg.apiKey;
 
@@ -92,8 +93,8 @@ export async function POST(request: Request) {
       return Response.json({ error: "The model returned an empty reply. Try again." }, { status: 502 });
     }
 
-    addMessage(conversationId, "assistant", answer.slice(0, 40000));
-    touchChat(conversationId, modes);
+    await addMessage(conversationId, "assistant", answer.slice(0, 40000));
+    await touchChat(conversationId, modes);
 
     return new Response(
       new ReadableStream<Uint8Array>({
@@ -151,8 +152,8 @@ export async function POST(request: Request) {
       } finally {
         if (answer.trim()) {
           try {
-            addMessage(conversationId, "assistant", answer.slice(0, 40000));
-            touchChat(conversationId, modes);
+            await addMessage(conversationId, "assistant", answer.slice(0, 40000));
+            await touchChat(conversationId, modes);
           } catch (err) {
             console.error("[chat] could not save reply", err);
           }
